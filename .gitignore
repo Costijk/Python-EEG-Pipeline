@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# EEG
+mne_data/
+*.edf
+
+# Data base
+*.db
+*.sqlite
+
+# Editor / sistem
+.vscode/
+.idea/
+.DS_Store
