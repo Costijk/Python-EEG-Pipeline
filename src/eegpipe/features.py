@@ -1,14 +1,40 @@
 import mne
 
 def band_power(raw: mne.io.BaseRaw, fmin: float, fmax: float) -> float:
-    # 1. validation: what makes (fmin, fmax) invalid?
+
     if fmin >= fmax:
-        raise ValueError("fmin should be less then fmax")
+        raise ValueError(f"fmin should be less than fmax, not fmin={fmin} and fmax={fmax}")
+    # A band where the lower limit is not below the upper one makes no sense (e.g. 12 to 8 Hz)
 
-    # 2. ask MNE for the power spectrum, restricted to the band
     psd = raw.compute_psd(fmin=fmin, fmax=fmax)
+    # Power spectrum computed only inside the band we want, in V^2/Hz
+    
 
-    # 3. turn it into a plain array and reduce it to one number
     data = psd.get_data()
-    print(psd.freqs)
+    # Array with shape (channels, frequencies), so one spectrum for each electrode
+
     return float(data.mean())
+    # Mean over all channels and frequencies gives one number per recording
+
+
+BANDS = {"theta": (4, 8), "alpha": (8, 12), "beta": (13, 30)}
+# Frequency bands commonly used in EEG analysis, in Hz
+
+def extract_features(raw: mne.io.BaseRaw) -> list[float]:
+    listOfFeatures = []
+
+    for band in BANDS.values():
+        fmin = band[0]
+        fmax = band[1]
+        listOfFeatures.append(band_power(raw,fmin,fmax))
+        # One band power value is collected for each frequency band
+
+    total = sum(listOfFeatures)
+    # Sum all band powers so they can be expressed as relative proportions
+
+    for i in range(len(listOfFeatures)):
+        listOfFeatures[i] /= total
+    # Normalize each band power relative to the total band power
+
+    return listOfFeatures
+
