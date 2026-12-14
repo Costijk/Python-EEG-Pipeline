@@ -3,7 +3,7 @@ import mne
 def band_power(raw: mne.io.BaseRaw, fmin: float, fmax: float) -> float:
 
     if fmin >= fmax:
-        raise ValueError(f"fmin should be less than fmax, not fmin={fmin} and fmax={fmax}")
+        raise ValueError(f"fmin must be less than fmax; got fmin={fmin} and fmax={fmax}")
     # A band where the lower limit is not below the upper one makes no sense (e.g. 12 to 8 Hz)
 
     psd = raw.compute_psd(fmin=fmin, fmax=fmax)
@@ -14,7 +14,7 @@ def band_power(raw: mne.io.BaseRaw, fmin: float, fmax: float) -> float:
     # Array with shape (channels, frequencies), so one spectrum for each electrode
 
     return float(data.mean())
-    # Mean over all channels and frequencies gives one number per recording
+    # Averaging across all channels and frequencies gives one value per recording.
 
 
 BANDS = {"theta": (4, 8), "alpha": (8, 12), "beta": (13, 30)}
